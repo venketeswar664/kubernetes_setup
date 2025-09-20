@@ -1,0 +1,20 @@
+# Reference sample ONLY (kubeadm generates the real manifest).
+# Remove any stale 192.168.x.x here.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: etcd
+  namespace: kube-system
+spec:
+  hostNetwork: true
+  containers:
+  - name: etcd
+    image: registry.k8s.io/etcd:3.5.12-0
+    command:
+    - etcd
+    - --data-dir=/var/lib/etcd
+    - --listen-client-urls=https://127.0.0.1:2379,https://<<MASTER_WG_IP>>:2379
+    - --advertise-client-urls=https://127.0.0.1:2379
+    - --listen-peer-urls=https://<<MASTER_WG_IP>>:2380
+    - --initial-advertise-peer-urls=https://<<MASTER_WG_IP>>:2380
+    - --initial-cluster=master=https://<<MASTER_WG_IP>>:2380

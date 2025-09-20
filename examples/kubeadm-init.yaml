@@ -1,0 +1,27 @@
+# Replace <<MASTER_WG_IP>> with your master WireGuard IP (e.g., 10.8.0.25)
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: ClusterConfiguration
+clusterName: fm-cluster
+kubernetesVersion: v1.29.6
+controlPlaneEndpoint: "fm.vpn:6443"
+networking:
+  serviceSubnet: 10.96.0.0/12
+  podSubnet: 192.168.0.0/16
+apiServer:
+  certSANs:
+    - fm.vpn
+  extraArgs:
+    advertise-address: "<<MASTER_WG_IP>>"
+    bind-address: "0.0.0.0"
+    etcd-servers: "https://127.0.0.1:2379"
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+evictionHard:
+  "imagefs.available": "5%"
+  "nodefs.available": "5%"
+  "nodefs.inodesFree": "5%"
+evictionMinimumReclaim:
+  "imagefs.available": "2Gi"
+  "nodefs.available": "2Gi"

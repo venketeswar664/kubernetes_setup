@@ -1,0 +1,40 @@
+# Reference sample ONLY (kubeadm generates the real manifest).
+# Ensure probes use 127.0.0.1 and advertise-address is your WG IP.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  hostNetwork: true
+  containers:
+  - name: kube-apiserver
+    image: registry.k8s.io/kube-apiserver:v1.29.6
+    command:
+    - kube-apiserver
+    - --secure-port=6443
+    - --advertise-address=<<MASTER_WG_IP>>
+    - --bind-address=0.0.0.0
+    - --etcd-servers=https://127.0.0.1:2379
+    livenessProbe:
+      httpGet:
+        host: 127.0.0.1
+        path: /livez
+        port: 6443
+        scheme: HTTPS
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 15
+      failureThreshold: 8
+    readinessProbe:
+      httpGet:
+        host: 127.0.0.1
+        path: /readyz
+        port: 6443
+        scheme: HTTPS
+      periodSeconds: 1
+      failureThreshold: 3
+  volumes:
+  - name: k8s-certs
+    hostPath:
+      path: /etc/kubernetes/pki
